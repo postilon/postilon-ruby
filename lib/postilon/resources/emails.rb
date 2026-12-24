@@ -32,6 +32,14 @@ module Postilon
         request("GET", "/v1/emails", query: merge(params, fields))
       end
 
+      # `GET /v1/emails/events`: the events of all emails, oldest first, for copying them into a
+      # warehouse. Takes `after` (the last answer's `next_cursor`), `type` (such as
+      # `email.delivered,email.bounced`), `since` (RFC 3339) and `limit` (100, at most 1,000). An event
+      # is listed about a minute after it was recorded.
+      def list_events(params = {}, **fields)
+        request("GET", "/v1/emails/events", query: merge(params, fields))
+      end
+
       # `PATCH /v1/emails/{id}`: moves a scheduled email to a new `scheduled_at` in the future
       # (`400 invalid_scheduled_at` otherwise), and adds an `email.rescheduled` event. Fails with
       # `409 cannot_reschedule` once it is no longer `scheduled`.

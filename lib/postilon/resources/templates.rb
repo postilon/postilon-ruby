@@ -48,6 +48,19 @@ module Postilon
         request("POST", "/v1/templates/#{id(template_id)}/versions/#{Integer(version)}/restore")
       end
 
+      # Lets one of your customers edit the template inside your product: put the session's `url` in an
+      # iframe. Takes `origins` (the sites that may show it), `customer`, `can_publish` and
+      # `expires_in` (seconds). Call it from your server, for the person who is signed in there. Needs a
+      # Scale plan.
+      def create_editor_session(template_id, params = {}, **fields)
+        request("POST", "/v1/templates/#{id(template_id)}/editor-sessions", body: merge(params, fields))
+      end
+
+      # Ends an editor session at once.
+      def delete_editor_session(template_id, session_id)
+        request("DELETE", "/v1/templates/#{id(template_id)}/editor-sessions/#{id(session_id)}")
+      end
+
       def delete(template_id)
         request("DELETE", "/v1/templates/#{id(template_id)}")
       end
