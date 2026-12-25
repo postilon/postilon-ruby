@@ -300,6 +300,8 @@ class ClientTest < APITest
     assert_equal csv, @client.emails.export_csv(status: "bounced")
     assert_equal "/v1/emails/export.csv?status=bounced", @api.calls.last.path
     assert_equal csv, @client.contacts.export_csv
+    assert_equal csv, @client.broadcasts.export_recipients_csv("bc_1")
+    assert_equal "/v1/broadcasts/bc_1/recipients/export.csv", @api.calls.last.path
     assert_equal csv, @client.domains.get_zone_file("dom_1")
     assert_equal "/v1/domains/dom_1/zone-file", @api.calls.last.path
 

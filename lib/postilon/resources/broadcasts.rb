@@ -62,6 +62,12 @@ module Postilon
       def list_recipients(broadcast_id, params = {}, **fields)
         request("GET", "/v1/broadcasts/#{id(broadcast_id)}/recipients", query: merge(params, fields))
       end
+
+      # `GET /v1/broadcasts/{id}/recipients/export.csv`: every email of the broadcast as CSV text, with when it
+      # was delivered, first opened and first clicked.
+      def export_recipients_csv(broadcast_id)
+        request("GET", "/v1/broadcasts/#{id(broadcast_id)}/recipients/export.csv", raw: true).force_encoding(Encoding::UTF_8)
+      end
     end
   end
 end

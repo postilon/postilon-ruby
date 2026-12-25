@@ -149,7 +149,7 @@ Answer with a `2xx` within 8 seconds and do slow work afterwards. Events can arr
 | `segments` | `create(params)`, `list`, `get(segment_id)`, `preview(conditions)`, `update(segment_id, params)`, `delete(segment_id)`, `list_contacts(segment_id, params)` |
 | `topics` | `create(params)`, `list`, `get(topic_id)`, `update(topic_id, params)`, `delete(topic_id)` |
 | `forms` | `create(params)`, `list`, `get(form_id)`, `update(form_id, params)`, `delete(form_id)`, `list_submissions(form_id, params)` |
-| `broadcasts` | `create(params)`, `list(params)`, `get(broadcast_id)`, `update(broadcast_id, params)`, `delete(broadcast_id)`, `send(broadcast_id, params)`, `cancel(broadcast_id)`, `choose_winner(broadcast_id, winner)`, `duplicate(broadcast_id)`, `test(broadcast_id, params)`, `list_recipients(broadcast_id, params)` |
+| `broadcasts` | `create(params)`, `list(params)`, `get(broadcast_id)`, `update(broadcast_id, params)`, `delete(broadcast_id)`, `send(broadcast_id, params)`, `cancel(broadcast_id)`, `choose_winner(broadcast_id, winner)`, `duplicate(broadcast_id)`, `test(broadcast_id, params)`, `list_recipients(broadcast_id, params)`, `export_recipients_csv(broadcast_id)` |
 | `automations` | `create(params)`, `list(params)`, `get(automation_id)`, `update(automation_id, params)`, `delete(automation_id)`, `duplicate(automation_id)`, `activate(automation_id)`, `pause(automation_id)`, `test_step(automation_id, step_key, params)`, `list_runs(automation_id, params)`, `get_run(automation_id, run_id)`, `cancel_run(automation_id, run_id)`, `retry_run(automation_id, run_id)` |
 | `events` | `send(params, idempotency_key:)`, `create(params)`, `list`, `get(event)`, `update(event, params)`, `delete(event)` |
 | `analytics` | `get(params)` |
