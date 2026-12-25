@@ -53,6 +53,14 @@ module Postilon
         request("POST", "/v1/emails/#{id(email_id)}/cancel")
       end
 
+      # `POST /v1/emails/{id}/resend`: sends an email again, as a new email with the same content, to the same
+      # people or to those in `to`. For email sent through the API or SMTP whose content is still stored; fails
+      # with `409 cannot_resend` while it waits to be sent. `idempotency_key` is sent as the `Idempotency-Key`
+      # header.
+      def resend(email_id, params = {}, idempotency_key: nil, **fields)
+        request("POST", "/v1/emails/#{id(email_id)}/resend", body: merge(params, fields), idempotency_key: idempotency_key)
+      end
+
       # `POST /v1/emails/check`: looks for problems in an email without sending it, and opens its links.
       # Takes `from`, `subject`, `html` and `text`. At most 20 a minute.
       def check(params = {}, **fields)

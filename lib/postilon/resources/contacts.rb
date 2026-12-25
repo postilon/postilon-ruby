@@ -69,16 +69,7 @@ module Postilon
       #
       #   client.contacts.import(File.read("contacts.csv"), segments: [{ id: "seg_…" }])
       def import(csv, params = {}, filename: "contacts.csv", **fields)
-        form = merge(params, fields).compact.map do |name, value|
-          [name.to_s, value.is_a?(String) || value.is_a?(Symbol) ? value.to_s : JSON.generate(value)]
-        end
-        boundary = "postilon-#{SecureRandom.hex(16)}"
-        body = +"".b
-        form.each { |name, value| body << "--#{boundary}\r\nContent-Disposition: form-data; name=\"#{name}\"\r\n\r\n#{value}\r\n".b }
-        filename = filename.gsub(/[\r\n]/, " ").gsub(/["\\]/) { |c| "\\#{c}" }
-        body << "--#{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"#{filename}\"\r\nContent-Type: text/csv\r\n\r\n".b
-        body << csv.b << "\r\n--#{boundary}--\r\n".b
-        request("POST", "/v1/contacts/imports", body: body, content_type: "multipart/form-data; boundary=#{boundary}")
+        import_csv("/v1/contacts/imports", csv, merge(params, fields), filename)
       end
 
       # Recent imports.

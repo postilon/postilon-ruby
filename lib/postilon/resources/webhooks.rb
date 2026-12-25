@@ -25,6 +25,12 @@ module Postilon
         request("DELETE", "/v1/webhooks/#{id(webhook_id)}")
       end
 
+      # Gives the endpoint a new `signing_secret`. The old one signs too for `keep_old_hours` (0 to 24, 24 by
+      # default), so you can put the new one in place without refusing a request.
+      def rotate_secret(webhook_id, params = {}, **fields)
+        request("POST", "/v1/webhooks/#{id(webhook_id)}/rotate-secret", body: merge(params, fields))
+      end
+
       # Sends a `webhook.test` event to the endpoint.
       def test(webhook_id)
         request("POST", "/v1/webhooks/#{id(webhook_id)}/test")
@@ -35,10 +41,16 @@ module Postilon
         request("GET", "/v1/webhooks/events")
       end
 
-      # Recent deliveries, optionally of one endpoint (`webhook_id`).
-      # Takes `webhook_id`, `limit` and `offset`.
+      # Recent deliveries, optionally of one endpoint (`webhook_id`) or with one `status`.
+      # Takes `webhook_id`, `status` (`pending`, `delivered` or `failed`), `limit` and `offset`.
       def list_deliveries(params = {}, **fields)
         request("GET", "/v1/webhooks/deliveries", query: merge(params, fields))
+      end
+
+      # Queues the endpoint's failed deliveries again, the oldest first and at most 10,000 in one call;
+      # `queued` in the answer says how many. Test events stay failed.
+      def replay_failed(webhook_id)
+        request("POST", "/v1/webhooks/#{id(webhook_id)}/replay-failed")
       end
 
       # Sends a delivery again, as a new delivery.

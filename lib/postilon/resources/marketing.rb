@@ -10,12 +10,13 @@ module Postilon
         request("GET", "/v1/marketing/usage")
       end
 
-      # The postal address broadcasts show (`postal_address`).
+      # The postal address broadcasts show (`postal_address`), and the most marketing emails a contact
+      # gets (`contact_limit`, `nil` for no limit).
       def get_settings
         request("GET", "/v1/marketing/settings")
       end
 
-      # `postal_address: …`.
+      # `postal_address: …, contact_limit: { emails: 3, days: 7 }`; one left out stays as it is.
       def update_settings(params = {}, **fields)
         request("PUT", "/v1/marketing/settings", body: merge(params, fields))
       end

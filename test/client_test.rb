@@ -55,6 +55,7 @@ class ClientTest < APITest
     ["GET", "/v1/suppressions?offset=100", nil, ->(c) { c.suppressions.list(offset: 100) }],
     ["POST", "/v1/suppressions", { email_address: "jane@example.com" }, ->(c) { c.suppressions.create(email_address: "jane@example.com") }],
     ["POST", "/v1/suppressions", { email_address: "jane@example.com", reason: "unsubscribe", stream: "newsletter" }, ->(c) { c.suppressions.create(email_address: "jane@example.com", reason: "unsubscribe", stream: "newsletter") }],
+    ["GET", "/v1/suppressions?q=%40acme.com", nil, ->(c) { c.suppressions.list(q: "@acme.com") }],
     ["DELETE", "/v1/suppressions/sup_1", nil, ->(c) { c.suppressions.delete("sup_1") }],
     ["POST", "/v1/webhooks", { url: "https://acme.com/hook", subscribed_events: ["inbox.email.received", "*"] }, ->(c) { c.webhooks.create(url: "https://acme.com/hook", subscribed_events: ["inbox.email.received", "*"]) }],
     ["POST", "/v1/webhooks", { url: "https://acme.com/hook", subscribed_events: ["email.bounced"] }, ->(c) { c.webhooks.create(url: "https://acme.com/hook", subscribed_events: ["email.bounced"]) }],
@@ -65,6 +66,11 @@ class ClientTest < APITest
     ["POST", "/v1/webhooks/wh_1/test", nil, ->(c) { c.webhooks.test("wh_1") }],
     ["GET", "/v1/webhooks/events", nil, ->(c) { c.webhooks.list_event_types }],
     ["GET", "/v1/webhooks/deliveries?webhook_id=wh_1", nil, ->(c) { c.webhooks.list_deliveries(webhook_id: "wh_1") }],
+    ["POST", "/v1/webhooks/wh_1/replay-failed", nil, ->(c) { c.webhooks.replay_failed("wh_1") }],
+    ["POST", "/v1/webhooks/wh_1/rotate-secret", {}, ->(c) { c.webhooks.rotate_secret("wh_1") }],
+    ["POST", "/v1/webhooks/wh_1/rotate-secret", { keep_old_hours: 0 }, ->(c) { c.webhooks.rotate_secret("wh_1", keep_old_hours: 0) }],
+    ["POST", "/v1/emails/msg_1/resend", {}, ->(c) { c.emails.resend("msg_1") }],
+    ["POST", "/v1/emails/msg_1/resend", { to: "jane@example.com" }, ->(c) { c.emails.resend("msg_1", to: "jane@example.com") }],
     ["POST", "/v1/webhooks/deliveries/whd_1/replay", nil, ->(c) { c.webhooks.replay_delivery("whd_1") }],
     ["GET", "/v1/streams", nil, ->(c) { c.streams.list }],
     ["POST", "/v1/streams", { name: "receipts", description: "Order receipts" }, ->(c) { c.streams.create(name: "receipts", description: "Order receipts") }],
@@ -315,6 +321,18 @@ class ClientTest < APITest
                "--#{boundary}\r\nContent-Disposition: form-data; name=\"on_conflict\"\r\n\r\nskip\r\n" \
                "--#{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a\\\"b .csv\"\r\nContent-Type: text/csv\r\n\r\n#{csv}\r\n--#{boundary}--\r\n"
     assert_equal ["POST", "/v1/contacts/imports", expected.b], [call.verb, call.path, call.body]
+  end
+
+  def test_suppressions_as_csv
+    @client.suppressions.import("email\njane@example.com\n", reason: "hard_bounce")
+    call = @api.calls.last
+    assert_equal ["POST", "/v1/suppressions/import"], [call.verb, call.path]
+    assert_includes call.body, "name=\"reason\"\r\n\r\nhard_bounce\r\n"
+    assert_includes call.body, "filename=\"suppressions.csv\"\r\nContent-Type: text/csv\r\n\r\nemail\njane@example.com\n\r\n"
+
+    @api.answer(200, "email,reason,stream,created_at\n", "Content-Type" => "text/csv")
+    assert_equal "email,reason,stream,created_at\n", @client.suppressions.export_csv
+    assert_equal "/v1/suppressions/export.csv", @api.calls.last.path
   end
 
   def test_the_key_is_required_and_hidden
